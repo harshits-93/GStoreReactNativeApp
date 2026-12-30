@@ -1,8 +1,16 @@
-# Welcome to your Expo app 👋
+# GStore Mobile App — React Native & Expo CLI Assignment
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A hands-on **Epic → Feature → User Story** assignment: a single end-to-end enterprise mobile app (GStore) structured into 7 Features (Feature 0–6) and 26 detailed user stories, mapping all Expo CLI & React Core training modules to the GStore wireframes.
 
-## Get started
+## Tech Stack
+
+- **Expo SDK 58** (managed workflow) with **React Native 0.88** and **React 19.3**
+- **TypeScript** (strict mode)
+- **React Navigation v7** — stack + bottom tab navigators
+- **ESLint 9 + Prettier 3** — linting and formatting
+- Path aliases (`@/*` → `src/*`) via tsconfigPaths
+
+## Getting Started
 
 1. Install dependencies
 
@@ -16,41 +24,62 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+   Then open in [Expo Go](https://expo.dev/go), an Android emulator, or an iOS simulator.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Project Structure
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+├── App.tsx          # Root component
+├── screens/         # Full screen components
+├── components/      # Reusable UI primitives
+├── navigation/      # Navigators + route type definitions
+├── store/           # Redux Toolkit slices + store config
+├── services/        # API client layer (axios/fetch)
+├── hooks/           # Custom hooks
+└── utils/           # Helpers (formatters, constants, validators)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Useful Commands
 
-### Other setup steps
+```bash
+npx expo start              # start the dev server
+npx expo lint               # lint
+npm run format              # format with Prettier
+npm run format:check        # verify formatting (CI-friendly)
+npx tsc --noEmit            # typecheck
+npx expo-doctor             # diagnose dependency and config issues
+npx expo install <package>  # install packages (resolves SDK-compatible versions)
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Branching Model
 
-## Learn more
+- `main` — stable baseline
+- `develop` — integration branch for ongoing development
+- `feature/feature-<n>-<name>` — one branch per feature (0–6), merged into `develop` via PR
 
-To learn more about developing your project with Expo, look at the following resources:
+---
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+# Expo CLI (managed workflow) vs React Native CLI (bare workflow)
 
-## Join the community
+| Aspect | Expo CLI (managed workflow) | React Native CLI (bare workflow) |
+|---|---|---|
+| Native projects (`ios/`, `android/` folders) | Not present in repo — generated on demand via `npx expo prebuild` / EAS Build | You own and edit them directly |
+| Native dependencies | Expo-managed: `npx expo install` picks SDK-compatible versions automatically | Manual install + linking; version conflicts are your responsibility |
+| Configuration | `app.json` (single source of truth) + config plugins | Native XML / Gradle / Xcode files edited by hand |
+| Upgrades | `npx expo install expo@^<SDK_VERSION> --fix` aligns all package versions | Manual and often painful across React Native versions |
+| Build / run | Expo Go app, simulators, EAS Build cloud | Xcode / Android Studio directly |
+| Best for | Apps using standard native capabilities (camera, location, notifications, storage) | Apps needing custom native code, unsupported third-party SDKs, or custom native forks |
 
-Join our community of developers creating universal apps.
+## Why GStore uses Expo CLI
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+1. Every native capability the assignment needs is an Expo managed module: `expo-auth-session` (OAuth), `expo-local-authentication` (biometrics), `expo-camera` (avatar + QR scan), `expo-image-picker`, `expo-location`, `expo-notifications`, `expo-clipboard`. No custom native code is required anywhere in the 26 user stories.
+2. `npx expo install` guarantees version compatibility — each native package version is pinned to what the installed SDK supports, eliminating the most common source of React Native build failures.
+3. Expo Go enables instant testing on physical devices without native builds.
+4. When would we switch to React Native CLI? Only if we needed custom native modules written in Swift/Kotlin, a native library with no Expo equivalent and no config plugin, or deep customization of the Xcode/Gradle build. None of these appear in the assignment.
+
+## How Expo managed modules simplify native dependencies
+
+Without Expo (React Native CLI world): to use the camera you `npm install` a camera library, then manually link it (or rely on autolinking), manage its Gradle/Pod versions yourself, and resolve version conflicts with every other native package.
+
+With Expo: `npx expo install expo-camera` — Expo reads its SDK version map, installs the exact package version tested against the installed SDK, and the config-plugin system applies any required native configuration automatically at build time. The `ios/` and `android/` folders do not even exist in the repo; they are synthesized from `app.json` when needed (`npx expo prebuild`). Result: no linking, no version drift, no native build config to maintain.
