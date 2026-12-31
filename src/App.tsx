@@ -1,3 +1,4 @@
+import { NavigationContainer } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -6,7 +7,9 @@ import RootNavigator from "@/navigation/RootNavigator";
 const App = () => {
   return (
     <SafeAreaProvider>
-      <RootNavigator />
+      <NavigationContainer>
+        <RootNavigator />
+      </NavigationContainer>
       <StatusBar style="dark" />
     </SafeAreaProvider>
   );
